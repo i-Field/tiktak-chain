@@ -1,0 +1,6 @@
+{
+  "name": "Timechain — сеть из 4 узлов",
+  "description": "Интерактивный симулятор сети из 4 узлов с подписями Ed25519, деревом Меркла, Proof-of-Stake и асинхронным обменом сообщениями, плюс готовый Python-скрипт на asyncio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
