@@ -62,8 +62,8 @@ export const LabView: React.FC<LabViewProps> = ({
         {/* Send Ed25519 Signed Transaction */}
         <section className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-5">
           <div>
-            <h1 className="text-lg font-semibold text-slate-900">Отправить перевод (Ed25519)</h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <h1 className="text-lg font-semibold text-white">Отправить перевод (Ed25519)</h1>
+            <p className="text-xs text-[#aab4d6] mt-1">
               Транзакция подписывается приватным ключом отправителя, получает следующий nonce и
               рассылается всем доступным узлам.
             </p>
@@ -72,14 +72,14 @@ export const LabView: React.FC<LabViewProps> = ({
           <form onSubmit={handleSend} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="tx-from" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="tx-from" className="block text-xs font-medium text-[#aab4d6] mb-1.5">
                   Отправитель
                 </label>
                 <select
                   id="tx-from"
                   value={from}
                   onChange={(e) => setFrom(e.target.value as NodeId)}
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
+                  className="w-full px-3 py-2 text-sm text-white bg-[#0e1430] border border-[#2d3b75] rounded-lg focus:border-[#35e0c2] focus:outline-none"
                 >
                   {NODE_IDS.map((id) => (
                     <option key={id} value={id}>
@@ -89,14 +89,14 @@ export const LabView: React.FC<LabViewProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="tx-to" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="tx-to" className="block text-xs font-medium text-[#aab4d6] mb-1.5">
                   Получатель
                 </label>
                 <select
                   id="tx-to"
                   value={to}
                   onChange={(e) => setTo(e.target.value as NodeId)}
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
+                  className="w-full px-3 py-2 text-sm text-white bg-[#0e1430] border border-[#2d3b75] rounded-lg focus:border-[#35e0c2] focus:outline-none"
                 >
                   {NODE_IDS.map((id) => (
                     <option key={id} value={id}>
@@ -109,7 +109,7 @@ export const LabView: React.FC<LabViewProps> = ({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="tx-amount" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="tx-amount" className="block text-xs font-medium text-[#aab4d6] mb-1.5">
                   Сумма (TC)
                 </label>
                 <input
@@ -119,11 +119,11 @@ export const LabView: React.FC<LabViewProps> = ({
                   max={500}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
+                  className="w-full px-3 py-2 text-sm font-mono tabular-nums text-white bg-[#0e1430] border border-[#2d3b75] rounded-lg focus:border-[#35e0c2] focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="tx-fee" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="tx-fee" className="block text-xs font-medium text-[#aab4d6] mb-1.5">
                   Комиссия (TC)
                 </label>
                 <input
@@ -133,14 +133,14 @@ export const LabView: React.FC<LabViewProps> = ({
                   max={50}
                   value={fee}
                   onChange={(e) => setFee(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
+                  className="w-full px-3 py-2 text-sm font-mono tabular-nums text-white bg-[#0e1430] border border-[#2d3b75] rounded-lg focus:border-[#35e0c2] focus:outline-none"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-sky-600 rounded-lg hover:bg-sky-700 transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0b1026] bg-[#35e0c2] rounded-lg hover:bg-[#2ecdb1] transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
               Подписать и разослать по сети
@@ -151,13 +151,13 @@ export const LabView: React.FC<LabViewProps> = ({
             <div
               className={`rounded-lg px-4 py-3 text-xs border ${
                 txResult.ok
-                  ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
-                  : 'bg-red-50/70 border-red-200 text-red-900'
+                  ? 'bg-[#35e0c2]/10 border-[#35e0c2]/45 text-white'
+                  : 'bg-[#ff5c8a]/10 border-[#ff5c8a]/45 text-white'
               }`}
             >
               <div className="font-medium">{txResult.message}</div>
               {txResult.tx && (
-                <div className="font-mono text-[11px] text-emerald-800 mt-1 break-all">
+                <div className="font-mono text-[11px] text-[#35e0c2] mt-1 break-all">
                   sig: {shortHex(txResult.tx.signature, 22, 16)}
                 </div>
               )}
@@ -168,19 +168,19 @@ export const LabView: React.FC<LabViewProps> = ({
         {/* Attacks Lab: Double Spend & Double Vote */}
         <section className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-5">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Испытание защит протокола</h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <h2 className="text-lg font-semibold text-white">Испытание защит протокола</h2>
+            <p className="text-xs text-[#aab4d6] mt-1">
               Проверьте на живых подписях, как сеть отражает двойную трату и наказывает за двойное
               голосование.
             </p>
           </div>
 
           <div className="space-y-4">
-            <div className="border border-slate-200 rounded-lg p-4 space-y-3">
+            <div className="border border-[#253061] bg-[#0e1430]/70 rounded-xl p-4 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">Атака двойной траты</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h3 className="text-sm font-semibold text-white">Атака двойной траты</h3>
+                  <p className="text-xs text-[#aab4d6] mt-0.5">
                     Создаёт два разных перевода с одним и тем же nonce от выбранного узла.
                   </p>
                 </div>
@@ -188,7 +188,7 @@ export const LabView: React.FC<LabViewProps> = ({
                   aria-label="Атакующий узел"
                   value={attacker}
                   onChange={(e) => setAttacker(e.target.value as NodeId)}
-                  className="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md"
+                  className="px-2.5 py-1.5 text-xs text-white bg-[#141b3d] border border-[#2d3b75] rounded-md"
                 >
                   {NODE_IDS.map((id) => (
                     <option key={id} value={id}>
@@ -199,20 +199,20 @@ export const LabView: React.FC<LabViewProps> = ({
               </div>
               <button
                 onClick={handleDoubleSpend}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#ff8fb0] bg-[#ff5c8a]/12 border border-[#ff5c8a]/45 rounded-lg hover:bg-[#ff5c8a]/22 transition-colors cursor-pointer"
               >
                 <CopyCheck className="w-3.5 h-3.5" />
                 Запустить двойную трату
               </button>
             </div>
 
-            <div className="border border-slate-200 rounded-lg p-4 space-y-3">
+            <div className="border border-[#253061] bg-[#0e1430]/70 rounded-xl p-4 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-white">
                     Штраф за двойное голосование
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-[#aab4d6] mt-0.5">
                     Валидатор подписывает два конфликтующих блока в одном слоте — сеть списывает 50%
                     его залога.
                   </p>
@@ -221,7 +221,7 @@ export const LabView: React.FC<LabViewProps> = ({
                   aria-label="Нарушающий узел"
                   value={slashTarget}
                   onChange={(e) => setSlashTarget(e.target.value as NodeId)}
-                  className="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md"
+                  className="px-2.5 py-1.5 text-xs text-white bg-[#141b3d] border border-[#2d3b75] rounded-md"
                 >
                   {NODE_IDS.map((id) => (
                     <option key={id} value={id}>
@@ -232,7 +232,7 @@ export const LabView: React.FC<LabViewProps> = ({
               </div>
               <button
                 onClick={handleDoubleVote}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#ff8fb0] bg-[#ff5c8a]/12 border border-[#ff5c8a]/45 rounded-lg hover:bg-[#ff5c8a]/22 transition-colors cursor-pointer"
               >
                 <ShieldAlert className="w-3.5 h-3.5" />
                 Подписать два разных голоса
@@ -241,7 +241,7 @@ export const LabView: React.FC<LabViewProps> = ({
           </div>
 
           {feedback && (
-            <div className="rounded-lg bg-slate-50 border border-slate-200 px-4 py-3 text-xs text-slate-700">
+            <div className="rounded-lg bg-[#141b3d] border border-[#2d3b75] px-4 py-3 text-xs text-[#aab4d6]">
               {feedback}
             </div>
           )}
@@ -252,57 +252,57 @@ export const LabView: React.FC<LabViewProps> = ({
       <section className="surface-card rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-white">
               Самопроверка Ed25519 по стандарту RFC 8032 (Test Vector #1)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#aab4d6] mt-0.5">
               Подтверждает, что реализация в браузере совпадает байт-в-байт с эталоном IETF и
               версией на Python.
             </p>
           </div>
           <button
             onClick={handleRfcTest}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#141b3d] border border-[#2d3b75] rounded-lg hover:border-[#ffb547] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <KeyRound className="w-3.5 h-3.5" />
+            <KeyRound className="w-3.5 h-3.5 text-[#ffb547]" />
             Проверить эталонный вектор
           </button>
         </div>
 
         {rfcResult && (
           <div
-            className={`rounded-lg border p-4 text-xs space-y-2 ${
+            className={`rounded-xl border p-4 text-xs space-y-2 ${
               rfcResult.passed
-                ? 'bg-emerald-50/60 border-emerald-200'
-                : 'bg-red-50/60 border-red-200'
+                ? 'bg-[#35e0c2]/10 border-[#35e0c2]/45'
+                : 'bg-[#ff5c8a]/10 border-[#ff5c8a]/45'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-white">
                 {rfcResult.passed ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                  <CheckCircle2 className="w-4 h-4 text-[#35e0c2]" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-red-700" />
+                  <XCircle className="w-4 h-4 text-[#ff5c8a]" />
                 )}
                 {rfcResult.passed
                   ? 'Совпадение полное: публичный ключ и подпись равны RFC 8032'
                   : 'Несовпадение с эталоном'}
               </span>
-              <span className="font-mono text-slate-600 tabular-nums">
+              <span className="font-mono text-[#aab4d6] tabular-nums">
                 {rfcResult.elapsedMs} мс · подмена отклонена:{' '}
                 {rfcResult.tamperedRejected ? 'да' : 'нет'}
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[11px] text-slate-700">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[11px] text-[#cbd5f5]">
               <div>
-                <div className="text-slate-500 mb-0.5">Публичный ключ (32 байта):</div>
-                <div className="break-all bg-white/80 rounded px-2.5 py-1.5 border border-slate-200/60">
+                <div className="text-[#aab4d6] mb-0.5">Публичный ключ (32 байта):</div>
+                <div className="break-all bg-[#0e1430] rounded px-2.5 py-1.5 border border-[#253061]">
                   {rfcResult.actualPub}
                 </div>
               </div>
               <div>
-                <div className="text-slate-500 mb-0.5">Подпись пустого сообщения (64 байта):</div>
-                <div className="break-all bg-white/80 rounded px-2.5 py-1.5 border border-slate-200/60">
+                <div className="text-[#aab4d6] mb-0.5">Подпись пустого сообщения (64 байта):</div>
+                <div className="break-all bg-[#0e1430] rounded px-2.5 py-1.5 border border-[#253061]">
                   {rfcResult.actualSig}
                 </div>
               </div>

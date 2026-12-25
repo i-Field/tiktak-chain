@@ -33,15 +33,16 @@ interface NetworkStageProps {
   onDoubleVote: (id: NodeId) => void;
   onDoubleSpend: () => void;
   onUpdateConfig: (partial: Partial<NetworkSnapshot['config']>) => void;
+  onOpenBlocks: () => void;
 }
 
 const PACKET_COLOR: Record<PacketKind, string> = {
-  TX: '#0284c7',
-  PROPOSE: '#0f172a',
-  VOTE: '#059669',
-  SYNC_REQ: '#d97706',
-  SYNC_RESP: '#d97706',
-  SLASH: '#dc2626',
+  TX: '#35e0c2',
+  PROPOSE: '#ffb547',
+  VOTE: '#6ee7b7',
+  SYNC_REQ: '#93c5fd',
+  SYNC_RESP: '#93c5fd',
+  SLASH: '#ff5c8a',
 };
 
 const PACKET_LABEL: Record<PacketKind, string> = {
@@ -54,20 +55,21 @@ const PACKET_LABEL: Record<PacketKind, string> = {
 };
 
 const LOG_KIND_STYLE: Record<string, string> = {
-  TX: 'text-sky-700',
-  PROPOSE: 'text-slate-900',
-  VOTE: 'text-emerald-700',
-  FINALIZE: 'text-emerald-700 font-semibold',
-  SYNC_REQ: 'text-amber-700',
-  SYNC_RESP: 'text-amber-700',
-  SLASH: 'text-red-700 font-semibold',
-  REJECT: 'text-red-700',
-  SYSTEM: 'text-slate-600',
+  TX: 'text-[#35e0c2]',
+  PROPOSE: 'text-[#ffb547]',
+  VOTE: 'text-emerald-300',
+  FINALIZE: 'text-[#35e0c2] font-semibold',
+  SYNC_REQ: 'text-sky-300',
+  SYNC_RESP: 'text-sky-300',
+  SLASH: 'text-[#ff5c8a] font-semibold',
+  REJECT: 'text-[#ff5c8a]',
+  SYSTEM: 'text-[#aab4d6]',
 };
+
+const BANNER_SRC = '/src/assets/images/vice_twilight_banner_1798196661358.jpg';
 
 export const NetworkStage: React.FC<NetworkStageProps> = ({
   snapshot,
-  onToggleRunning,
   onStepSlot,
   onReset,
   onToggleLink,
@@ -78,9 +80,11 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
   onDoubleVote,
   onDoubleSpend,
   onUpdateConfig,
+  onOpenBlocks,
 }) => {
   const [nowMs, setNowMs] = useState(() => performance.now());
   const [selectedNode, setSelectedNode] = useState<NodeId>('A');
+  const [bannerError, setBannerError] = useState(false);
 
   useEffect(() => {
     let raf = 0;
@@ -115,7 +119,6 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
   );
   const activeLinksCount = edges.filter(([a, b]) => snapshot.links[linkKey(a, b)]).length;
 
-  // Check if network is currently partitioned / lacks quorum
   const onlineStake = NODE_IDS.reduce(
     (sum, id) => sum + (snapshot.nodes[id].online ? refNode.stakes[id] : 0),
     0,
@@ -123,32 +126,100 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
   const activeNodeInfo = snapshot.nodes[selectedNode];
   const activeValCfg = snapshot.validators[selectedNode];
 
+  // Show the latest 4 blocks in the hero banner chain motif (matching user's SVG #0 — #1 — #2 — #3)
+  const latestBlocks = refNode.chain.slice(-4);
+
   return (
     <div className="space-y-6">
+      {/* GTA 6 Vice City × timechain-lab Hero Banner */}
+      <section className="relative rounded-2xl overflow-hidden border border-[#253061] min-h-[198px] flex flex-col justify-between">
+        {/* Background gradient fallback + generated Vice City twilight art */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: 'linear-gradient(125deg, #0b1026 0%, #17123a 55%, #24124a 100%)',
+          }}
+        />
+        {!bannerError && (
+          <img
+            src={BANNER_SRC}
+            alt="Ночной горизонт в стиле Vice City"
+            referrerPolicy="no-referrer"
+            onError={() => setBannerError(true)}
+            className="absolute inset-0 w-full h-full object-cover object-right opacity-85"
+          />
+        )}
+        {/* Measured contrast scrim so white/teal text stays razor sharp */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0b1026]/95 via-[#0b1026]/78 to-[#0b1026]/20" />
+
+        {/* Banner Content */}
+        <div className="relative z-10 px-7 py-6 md:px-9 md:py-7 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="max-w-xl">
+            <h1 className="font-mono text-3xl sm:text-4xl md:text-[44px] font-bold tracking-tight leading-none text-white">
+              timechain<span className="text-[#35e0c2]">-lab</span>
+            </h1>
+            <p className="font-mono text-xs sm:text-sm text-[#aab4d6] mt-2.5 tracking-wide">
+              Proof-of-Stake · time slots · pure Python
+            </p>
+          </div>
+
+          {/* Live 4-block chain strip echoing the user's SVG motif */}
+          <button
+            onClick={onOpenBlocks}
+            className="group flex items-center gap-0 self-start md:self-center cursor-pointer"
+            title="Открыть реестр блоков"
+          >
+            {latestBlocks.map((b, idx) => {
+              const isTip = idx === latestBlocks.length - 1;
+              return (
+                <React.Fragment key={b.hash}>
+                  {idx > 0 && (
+                    <span className="w-6 sm:w-9 h-[2.5px] bg-[#35e0c2] shrink-0" aria-hidden="true" />
+                  )}
+                  <span
+                    className={`w-[58px] h-[44px] sm:w-[68px] sm:h-[48px] rounded-[11px] flex items-center justify-center font-mono text-sm font-semibold tabular-nums transition-transform group-hover:scale-[1.03] bg-[#141b3d]/92 border-2 ${
+                      isTip
+                        ? 'border-[#ffb547] text-[#ffb547] shadow-[0_0_20px_rgba(255,181,71,0.2)]'
+                        : 'border-[#35e0c2] text-white'
+                    }`}
+                  >
+                    #{b.height}
+                  </span>
+                </React.Fragment>
+              );
+            })}
+          </button>
+        </div>
+      </section>
+
       {/* Main 2-Zone Sandbox */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left Zone: Interactive 4-Node Mesh Stage */}
         <section className="lg:col-span-8 surface-card rounded-2xl overflow-hidden flex flex-col">
           {/* Stage Toolbar */}
-          <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-5 py-4 border-b border-[#253061]/70 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-lg font-semibold text-slate-900 tracking-tight">
+              <h2 className="text-[16px] font-semibold text-white tracking-tight">
                 Топология asyncio TCP-сети
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                4 узла · 127.0.0.1:9001–9004 · Активных связей: {activeLinksCount}/6 · Клик по линии рвёт TCP-канал
+              </h2>
+              <p className="text-xs text-[#aab4d6] mt-0.5 tabular-nums">
+                4 узла · 127.0.0.1:9001–9004 · Активных связей: {activeLinksCount}/6 · Клик по линии рвёт канал
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center bg-slate-100 p-0.5 rounded-lg" role="group" aria-label="Скорость слота">
+              <div
+                className="flex items-center bg-[#0b1026] border border-[#253061] p-0.5 rounded-lg"
+                role="group"
+                aria-label="Скорость слота"
+              >
                 {([1, 2, 5] as const).map((spd) => (
                   <button
                     key={spd}
                     onClick={() => onUpdateConfig({ speedMultiplier: spd })}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-mono font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                       snapshot.config.speedMultiplier === spd
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#35e0c2] text-[#0b1026]'
+                        : 'text-[#aab4d6] hover:text-white'
                     }`}
                   >
                     {spd}×
@@ -157,16 +228,16 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
               </div>
               <button
                 onClick={onStepSlot}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#141b3d] border border-[#2d3b75] rounded-lg hover:border-[#35e0c2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <SkipForward className="w-3.5 h-3.5" />
+                <SkipForward className="w-3.5 h-3.5 text-[#35e0c2]" />
                 Шаг слота
               </button>
               <button
                 onClick={onReset}
                 title="Сбросить сеть к генезис-блоку"
                 aria-label="Сбросить сеть"
-                className="inline-flex items-center justify-center w-8 h-8 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center w-8 h-8 text-[#aab4d6] bg-[#141b3d] border border-[#2d3b75] rounded-lg hover:text-white hover:border-[#ffb547] transition-colors shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -174,50 +245,54 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
           </div>
 
           {/* Slot progress strip */}
-          <div className="px-5 py-3 border-b border-slate-100 bg-slate-50/70">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 mb-2 tabular-nums">
+          <div className="px-5 py-3 border-b border-[#253061]/60 bg-[#0d122b]/70">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#aab4d6] mb-2 tabular-nums">
               <span>
-                Слот <strong className="font-mono text-slate-900">#{snapshot.currentSlot}</strong>
-                <span className="mx-2 text-slate-300">·</span>
+                Слот <strong className="font-mono text-white">#{snapshot.currentSlot}</strong>
+                <span className="mx-2 text-[#2d3b75]">·</span>
                 Автор блока:{' '}
-                <strong className="text-slate-900">
+                <strong className="text-[#ffb547]">
                   Узел {snapshot.currentProposer} (:{snapshot.validators[snapshot.currentProposer].port})
                 </strong>
               </span>
-              <span className="font-mono text-slate-600">
-                {onlineStake >= threshold
-                  ? `Кворум достижим: ${onlineStake}/${totalStake} TC`
-                  : `Внимание: залог в сети ${onlineStake}/${totalStake} TC (< ${threshold})`}
-                <span className="mx-2 text-slate-300">·</span>
-                {slotRemainingSec.toFixed(1)} с
+              <span className="font-mono">
+                <span className={onlineStake >= threshold ? 'text-[#35e0c2]' : 'text-[#ff5c8a]'}>
+                  {onlineStake >= threshold
+                    ? `Кворум достижим: ${onlineStake}/${totalStake} TC`
+                    : `Залог в сети ${onlineStake}/${totalStake} TC (< ${threshold})`}
+                </span>
+                <span className="mx-2 text-[#2d3b75]">·</span>
+                <span className="text-white">{slotRemainingSec.toFixed(1)} с</span>
               </span>
             </div>
-            <div className="h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-[#1b244d] rounded-full overflow-hidden">
               <div
-                className="h-full bg-sky-600 transition-[width] duration-100 ease-linear"
+                className="h-full bg-gradient-to-r from-[#35e0c2] to-[#ffb547] transition-[width] duration-100 ease-linear"
                 style={{ width: `${slotPct}%` }}
               />
             </div>
           </div>
 
           {/* Interactive SVG Mesh Canvas */}
-          <div className="relative flex-1 min-h-[390px] bg-white px-2 py-2 flex items-center justify-center">
+          <div className="relative flex-1 min-h-[390px] bg-[#0e1430] px-2 py-2 flex items-center justify-center">
             <svg
               viewBox="0 0 640 420"
               className="w-full h-full max-h-[430px] select-none"
               role="img"
-              aria-label="Схема сети из четырёх узлов Timechain"
+              aria-label="Схема сети из четырёх узлов timechain-lab"
             >
-              {/* Subtle technical dot grid + delicate node elevation */}
               <defs>
-                <pattern id="tc-grid" width="26" height="26" patternUnits="userSpaceOnUse">
-                  <circle cx="1.2" cy="1.2" r="0.85" fill="#e2e8f0" />
+                <pattern id="tc-grid-dark" width="26" height="26" patternUnits="userSpaceOnUse">
+                  <circle cx="1.2" cy="1.2" r="0.9" fill="#253061" />
                 </pattern>
-                <filter id="tc-node-shadow" x="-12%" y="-12%" width="124%" height="132%">
-                  <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#0b1220" floodOpacity="0.06" />
+                <filter id="tc-glow-teal" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#35e0c2" floodOpacity="0.28" />
+                </filter>
+                <filter id="tc-glow-amber" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="#ffb547" floodOpacity="0.32" />
                 </filter>
               </defs>
-              <rect x="0" y="0" width="640" height="420" fill="url(#tc-grid)" />
+              <rect x="0" y="0" width="640" height="420" fill="url(#tc-grid-dark)" />
 
               {/* TCP Mesh Links */}
               {edges.map(([a, b]) => {
@@ -229,7 +304,6 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                 const active = linked && bothOnline;
                 const mx = (va.x + vb.x) / 2;
                 const my = (va.y + vb.y) / 2;
-                // Offset label slightly for diagonal cross-over so A-C and B-D don't collide
                 const isAC = a === 'A' && b === 'C';
                 const isBD = a === 'B' && b === 'D';
                 const lx = isAC ? mx - 58 : isBD ? mx + 58 : mx;
@@ -243,7 +317,6 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                     role="button"
                     aria-label={`${linked ? 'Разорвать' : 'Восстановить'} связь ${a} и ${b}`}
                   >
-                    {/* Wide invisible hit target for easy clicking */}
                     <line
                       x1={va.x}
                       y1={va.y}
@@ -257,10 +330,11 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       y1={va.y}
                       x2={vb.x}
                       y2={vb.y}
-                      stroke={active ? '#cbd5e1' : '#fca5a5'}
-                      strokeWidth={active ? 1.75 : 1.5}
+                      stroke={active ? '#35e0c2' : '#ff5c8a'}
+                      strokeOpacity={active ? 0.32 : 0.75}
+                      strokeWidth={active ? 1.8 : 1.5}
                       strokeDasharray={active ? undefined : '6 5'}
-                      className="transition-colors group-hover:stroke-sky-500"
+                      className="transition-all group-hover:stroke-[#ffb547] group-hover:stroke-opacity-100"
                     />
                     <g transform={`translate(${lx}, ${ly})`}>
                       <rect
@@ -269,8 +343,8 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                         width="38"
                         height="19"
                         rx="5"
-                        fill={active ? '#f8fafc' : '#fef2f2'}
-                        stroke={active ? '#e2e8f0' : '#fecaca'}
+                        fill={active ? '#141b3d' : '#2c1229'}
+                        stroke={active ? '#2b3973' : '#ff5c8a'}
                         strokeWidth="1"
                       />
                       <text
@@ -279,7 +353,7 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                         textAnchor="middle"
                         fontSize="9.5"
                         fontFamily="IBM Plex Mono, monospace"
-                        fill={active ? '#64748b' : '#b91c1c'}
+                        fill={active ? '#aab4d6' : '#ff8fb0'}
                       >
                         {active ? `${a}↔${b}` : '✕'}
                       </text>
@@ -294,12 +368,11 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                 const vt = snapshot.validators[pkt.to];
                 const rawT = (nowMs - pkt.startedAt) / pkt.durationMs;
                 if (rawT < 0 || rawT > 1) return null;
-                // Dropped packets stop midway and fade out
                 const t = pkt.dropped ? Math.min(rawT * 0.55, 0.45) : rawT;
                 const opacity = pkt.dropped ? Math.max(0, 1 - rawT * 1.4) : 1;
                 const x = vf.x + (vt.x - vf.x) * t;
                 const y = vf.y + (vt.y - vf.y) * t;
-                const color = pkt.dropped ? '#dc2626' : PACKET_COLOR[pkt.kind];
+                const color = pkt.dropped ? '#ff5c8a' : PACKET_COLOR[pkt.kind];
 
                 return (
                   <g key={pkt.id} transform={`translate(${x}, ${y})`} style={{ opacity }}>
@@ -309,10 +382,10 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       y="-21"
                       width="40"
                       height="14"
-                      rx="3"
-                      fill="#ffffff"
+                      rx="3.5"
+                      fill="#0b1026"
                       stroke={color}
-                      strokeWidth="0.9"
+                      strokeWidth="1"
                     />
                     <text
                       x="0"
@@ -339,14 +412,14 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                 const stakePct = totalStake > 0 ? Math.round((stake / totalStake) * 100) : 0;
                 const height = n.chain.length - 1;
                 const borderColor = !n.online
-                  ? '#cbd5e1'
+                  ? '#3a4678'
                   : n.slashedCount[id] > 0 && n.stakes[id] === 0
-                    ? '#dc2626'
-                    : isSelected
-                      ? '#0284c7'
-                      : isProposer
-                        ? '#0f172a'
-                        : '#cbd5e1';
+                    ? '#ff5c8a'
+                    : isProposer
+                      ? '#ffb547'
+                      : isSelected
+                        ? '#35e0c2'
+                        : '#2f3d7a';
 
                 return (
                   <g
@@ -357,19 +430,18 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                     role="button"
                     aria-label={`Выбрать ${v.name}`}
                   >
-                    {/* Active proposer subtle outer ring */}
                     {isProposer && (
                       <rect
-                        x="-79"
-                        y="-51"
-                        width="158"
-                        height="102"
+                        x="-80"
+                        y="-52"
+                        width="160"
+                        height="104"
                         rx="16"
                         fill="none"
-                        stroke="#0284c7"
-                        strokeWidth="1.25"
+                        stroke="#ffb547"
+                        strokeWidth="1.4"
                         strokeOpacity="0.65"
-                        strokeDasharray="4 4"
+                        strokeDasharray="5 4"
                       />
                     )}
                     <rect
@@ -378,10 +450,16 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       width="144"
                       height="88"
                       rx="12"
-                      fill={n.online ? '#ffffff' : '#f1f5f9'}
+                      fill={n.online ? '#141b3d' : '#10142b'}
                       stroke={borderColor}
-                      strokeWidth={isSelected || isProposer ? 1.8 : 1.1}
-                      filter={n.online ? 'url(#tc-node-shadow)' : undefined}
+                      strokeWidth={isSelected || isProposer ? 2.2 : 1.5}
+                      filter={
+                        isProposer
+                          ? 'url(#tc-glow-amber)'
+                          : isSelected && n.online
+                            ? 'url(#tc-glow-teal)'
+                            : undefined
+                      }
                     />
                     <text
                       x="-56"
@@ -389,7 +467,7 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       fontSize="14"
                       fontWeight="700"
                       fontFamily="Manrope, sans-serif"
-                      fill={n.online ? '#0b1220' : '#64748b'}
+                      fill={n.online ? '#ffffff' : '#64748b'}
                     >
                       {v.name}
                     </text>
@@ -399,7 +477,7 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       textAnchor="end"
                       fontSize="10.5"
                       fontFamily="IBM Plex Mono, monospace"
-                      fill="#94a3b8"
+                      fill="#aab4d6"
                     >
                       :{v.port}
                     </text>
@@ -411,12 +489,12 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       fontFamily="Manrope, sans-serif"
                       fill={
                         !n.online
-                          ? '#b91c1c'
+                          ? '#ff5c8a'
                           : isProposer
-                            ? '#0284c7'
+                            ? '#ffb547'
                             : n.slashedCount[id] > 0
-                              ? '#b45309'
-                              : '#059669'
+                              ? '#ffb547'
+                              : '#35e0c2'
                       }
                     >
                       {!n.online
@@ -432,7 +510,7 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       y="24"
                       fontSize="11"
                       fontFamily="IBM Plex Mono, monospace"
-                      fill="#475569"
+                      fill="#aab4d6"
                     >
                       #{height}
                     </text>
@@ -442,26 +520,25 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       textAnchor="end"
                       fontSize="11"
                       fontFamily="IBM Plex Mono, monospace"
-                      fill="#0b1220"
+                      fill="#ffffff"
                     >
                       {stake} TC · {stakePct}%
                     </text>
-                    {/* Quiet 3px proportional stake-share bar */}
-                    <rect x="-56" y="32" width="112" height="3" rx="1.5" fill="#f1f5f9" />
+                    <rect x="-56" y="32" width="112" height="3.5" rx="1.75" fill="#232e61" />
                     <rect
                       x="-56"
                       y="32"
                       width={Math.max(0, Math.round((112 * stakePct) / 100))}
-                      height="3"
-                      rx="1.5"
+                      height="3.5"
+                      rx="1.75"
                       fill={
                         !n.online
-                          ? '#cbd5e1'
+                          ? '#475569'
                           : isProposer
-                            ? '#0284c7'
+                            ? '#ffb547'
                             : n.slashedCount[id] > 0
-                              ? '#d97706'
-                              : '#334155'
+                              ? '#ff5c8a'
+                              : '#35e0c2'
                       }
                     />
                   </g>
@@ -470,46 +547,46 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
             </svg>
           </div>
 
-          {/* Packet Legend + Selected Node Inspector */}
-          <div className="px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div className="flex flex-wrap items-center gap-4 text-slate-600">
+          {/* Packet Legend + Selected Node Control */}
+          <div className="px-5 py-3.5 border-t border-[#253061]/70 bg-[#0d122b]/70 flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-4 text-[#aab4d6]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-sky-600" />
-                TX транзакция
+                <span className="w-2.5 h-2.5 rounded-full bg-[#35e0c2]" />
+                TX
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-slate-900" />
-                BLK блок
+                <span className="w-2.5 h-2.5 rounded-full bg-[#ffb547]" />
+                BLK
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-                VOTE голос
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-300" />
+                VOTE
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-600" />
-                SYNC догон цепи
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-300" />
+                SYNC
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-600" />
-                SLASH штраф
+                <span className="w-2.5 h-2.5 rounded-full bg-[#ff5c8a]" />
+                SLASH
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-slate-500 font-mono truncate max-w-[260px]">
+              <span className="text-[#aab4d6] font-mono truncate max-w-[260px]">
                 {activeValCfg.name}: {shortHex(activeValCfg.pubKey, 8, 6)}
               </span>
               <button
                 onClick={() => onToggleNode(selectedNode)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-[#2d3b75] bg-[#141b3d] text-white hover:border-[#35e0c2] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
                 {activeNodeInfo.online ? (
                   <>
-                    <WifiOff className="w-3.5 h-3.5 text-red-600" />
+                    <WifiOff className="w-3.5 h-3.5 text-[#ff5c8a]" />
                     Отключить {selectedNode}
                   </>
                 ) : (
                   <>
-                    <Wifi className="w-3.5 h-3.5 text-emerald-600" />
+                    <Wifi className="w-3.5 h-3.5 text-[#35e0c2]" />
                     Включить {selectedNode}
                   </>
                 )}
@@ -520,11 +597,10 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
 
         {/* Right Zone: Control Deck & Live Packet Stream */}
         <aside className="lg:col-span-4 flex flex-col gap-6">
-          {/* Scenarios & Transport Sliders */}
           <div className="surface-card rounded-2xl p-6 space-y-5">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Сценарии проверки сети</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-sm font-semibold text-white">Сценарии проверки сети</h2>
+              <p className="text-xs text-[#aab4d6] mt-0.5">
                 Запустите сбой или атаку и наблюдайте реакцию узлов
               </p>
             </div>
@@ -532,49 +608,49 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={onSplit2v2}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#141b3d] border border-[#2d3b75] rounded-lg hover:border-[#ffb547] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <Scissors className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <Scissors className="w-3.5 h-3.5 text-[#ffb547] shrink-0" />
                 Разделить 2+2
               </button>
               <button
                 onClick={onIsolateD}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#141b3d] border border-[#2d3b75] rounded-lg hover:border-[#35e0c2] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <WifiOff className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                <WifiOff className="w-3.5 h-3.5 text-[#aab4d6] shrink-0" />
                 Изолировать D
               </button>
               <button
                 onClick={onDoubleSpend}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#141b3d] border border-[#2d3b75] rounded-lg hover:border-[#ff5c8a] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <CopyCheck className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                <CopyCheck className="w-3.5 h-3.5 text-[#ff5c8a] shrink-0" />
                 Двойная трата
               </button>
               <button
                 onClick={() => onDoubleVote(selectedNode)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#141b3d] border border-[#2d3b75] rounded-lg hover:border-[#ff5c8a] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <ShieldAlert className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                <ShieldAlert className="w-3.5 h-3.5 text-[#ff5c8a] shrink-0" />
                 Двойной голос {selectedNode}
               </button>
             </div>
 
             <button
               onClick={onHeal}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-sky-700 bg-sky-50 border border-sky-200 rounded-lg hover:bg-sky-100 transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0b1026] bg-[#35e0c2] rounded-lg hover:bg-[#2ecdb1] transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Восстановить все 6 связей и синхронизировать
             </button>
 
-            <div className="pt-3 border-t border-slate-100 space-y-3.5">
+            <div className="pt-3 border-t border-[#253061]/70 space-y-3.5">
               <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <label htmlFor="latency-slider" className="text-slate-600 font-medium">
+                <div className="flex justify-between text-xs mb-2">
+                  <label htmlFor="latency-slider" className="text-[#aab4d6] font-medium">
                     Задержка сети
                   </label>
-                  <span className="font-mono text-slate-900 tabular-nums">
+                  <span className="font-mono text-white tabular-nums">
                     {snapshot.config.latencyMs} мс
                   </span>
                 </div>
@@ -586,16 +662,16 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                   step={20}
                   value={snapshot.config.latencyMs}
                   onChange={(e) => onUpdateConfig({ latencyMs: Number(e.target.value) })}
-                  className="w-full accent-sky-600 cursor-pointer"
+                  className="w-full tc-slider cursor-pointer"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <label htmlFor="drop-slider" className="text-slate-600 font-medium">
+                <div className="flex justify-between text-xs mb-2">
+                  <label htmlFor="drop-slider" className="text-[#aab4d6] font-medium">
                     Потеря пакетов
                   </label>
-                  <span className="font-mono text-slate-900 tabular-nums">
+                  <span className="font-mono text-white tabular-nums">
                     {snapshot.config.dropRatePct}%
                   </span>
                 </div>
@@ -607,7 +683,7 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                   step={5}
                   value={snapshot.config.dropRatePct}
                   onChange={(e) => onUpdateConfig({ dropRatePct: Number(e.target.value) })}
-                  className="w-full accent-sky-600 cursor-pointer"
+                  className="w-full tc-slider cursor-pointer"
                 />
               </div>
             </div>
@@ -615,27 +691,27 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
 
           {/* Live Message Stream */}
           <div className="surface-card rounded-2xl overflow-hidden flex-1 flex flex-col min-h-[260px] max-h-[340px]">
-            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">Журнал сообщений</h2>
-              <span className="text-xs font-mono text-slate-500 tabular-nums">
+            <div className="px-5 py-3.5 border-b border-[#253061]/70 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-white">Журнал сообщений</h2>
+              <span className="text-xs font-mono text-[#aab4d6] tabular-nums">
                 {snapshot.logs.length} событий
               </span>
             </div>
-            <div className="flex-1 overflow-y-auto thin-scroll divide-y divide-slate-100 px-5">
+            <div className="flex-1 overflow-y-auto thin-scroll divide-y divide-[#253061]/50 px-5">
               {snapshot.logs.slice(0, 28).map((entry) => (
                 <div key={entry.id} className="py-2.5 text-xs">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className={`font-mono ${LOG_KIND_STYLE[entry.kind] ?? 'text-slate-700'}`}>
+                    <span className={`font-mono ${LOG_KIND_STYLE[entry.kind] ?? 'text-[#aab4d6]'}`}>
                       {entry.kind}
                       {entry.from ? ` · ${entry.from}${entry.to ? `→${entry.to}` : ''}` : ''}
                     </span>
-                    <span className="font-mono text-slate-400 tabular-nums shrink-0">
+                    <span className="font-mono text-[#6c7ab0] tabular-nums shrink-0">
                       {entry.time}
                     </span>
                   </div>
-                  <p className="text-slate-800 mt-0.5 leading-snug">{entry.summary}</p>
+                  <p className="text-slate-100 mt-0.5 leading-snug">{entry.summary}</p>
                   {entry.detail && (
-                    <p className="text-slate-500 mt-0.5 font-mono text-[11px]">{entry.detail}</p>
+                    <p className="text-[#aab4d6]/85 mt-0.5 font-mono text-[11px]">{entry.detail}</p>
                   )}
                 </div>
               ))}
@@ -645,43 +721,43 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
       </div>
 
       {/* Full-Width 4-Column Metric Strip */}
-      <div className="surface-card rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
+      <div className="surface-card rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#253061]/70">
         <div className="px-6 py-4">
-          <div className="text-xs text-slate-500">Текущая высота цепи</div>
+          <div className="text-xs text-[#aab4d6]">Текущая высота цепи</div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-semibold text-[#ffb547] font-mono tabular-nums">
               #{refNode.chain.length - 1}
             </span>
-            <span className="text-xs text-slate-500">узел {refNode.id}</span>
+            <span className="text-xs text-[#aab4d6]">узел {refNode.id}</span>
           </div>
         </div>
         <div className="px-6 py-4">
-          <div className="text-xs text-slate-500">Порог кворума (&gt; ⅔ залога)</div>
+          <div className="text-xs text-[#aab4d6]">Порог кворума (&gt; ⅔ залога)</div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-semibold text-[#35e0c2] font-mono tabular-nums">
               {threshold} / {totalStake}
             </span>
-            <span className="text-xs text-slate-500">TC</span>
+            <span className="text-xs text-[#aab4d6]">TC</span>
           </div>
         </div>
         <div className="px-6 py-4">
-          <div className="text-xs text-slate-500">Пакетов доставлено / потеряно</div>
+          <div className="text-xs text-[#aab4d6]">Пакетов доставлено / потеряно</div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-semibold text-white font-mono tabular-nums">
               {snapshot.stats.deliveredPackets}
             </span>
-            <span className="text-xs text-slate-500 font-mono tabular-nums">
+            <span className="text-xs text-[#aab4d6] font-mono tabular-nums">
               / {snapshot.stats.droppedPackets}
             </span>
           </div>
         </div>
         <div className="px-6 py-4">
-          <div className="text-xs text-slate-500">Отклонено трат / штрафов</div>
+          <div className="text-xs text-[#aab4d6]">Отклонено трат / штрафов</div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-semibold text-[#ff5c8a] font-mono tabular-nums">
               {snapshot.stats.rejectedTxs}
             </span>
-            <span className="text-xs text-slate-500 font-mono tabular-nums">
+            <span className="text-xs text-[#aab4d6] font-mono tabular-nums">
               / {snapshot.stats.slashingEvents}
             </span>
           </div>
@@ -690,14 +766,14 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
 
       {/* Node Balances & Stakes Compact Table */}
       <section className="surface-card rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#0b1220]">Состояние всех 4 узлов</h2>
-          <span className="text-xs text-slate-500">Нажмите на строку, чтобы выбрать узел</span>
+        <div className="px-6 py-4 border-b border-[#253061]/70 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-white">Состояние всех 4 узлов</h2>
+          <span className="text-xs text-[#aab4d6]">Нажмите на строку, чтобы выбрать узел</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-100 text-xs text-slate-500 text-left">
+              <tr className="border-b border-[#253061]/60 text-xs text-[#aab4d6] text-left">
                 <th className="py-3 px-6 font-medium">Узел</th>
                 <th className="py-3 px-4 font-medium">Статус</th>
                 <th className="py-3 px-4 font-medium text-right">Высота</th>
@@ -707,7 +783,7 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                 <th className="py-3 px-6 font-medium">Последнее действие</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#253061]/50">
               {NODE_IDS.map((id) => {
                 const n = snapshot.nodes[id];
                 const v = snapshot.validators[id];
@@ -717,12 +793,12 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                     key={id}
                     onClick={() => setSelectedNode(id)}
                     className={`cursor-pointer transition-colors ${
-                      selectedNode === id ? 'bg-sky-50/50' : 'hover:bg-slate-50'
+                      selectedNode === id ? 'bg-[#35e0c2]/10' : 'hover:bg-white/[0.03]'
                     }`}
                   >
                     <td className="py-3 px-6 whitespace-nowrap">
-                      <span className="font-semibold text-slate-900">{v.name}</span>
-                      <span className="ml-2 font-mono text-xs text-slate-500">
+                      <span className="font-semibold text-white">{v.name}</span>
+                      <span className="ml-2 font-mono text-xs text-[#aab4d6]">
                         {v.host}:{v.port}
                       </span>
                     </td>
@@ -730,28 +806,28 @@ export const NetworkStage: React.FC<NetworkStageProps> = ({
                       <span
                         className={
                           !n.online
-                            ? 'text-red-700 font-medium'
+                            ? 'text-[#ff5c8a] font-medium'
                             : behind
-                              ? 'text-amber-700 font-medium'
-                              : 'text-emerald-700 font-medium'
+                              ? 'text-[#ffb547] font-medium'
+                              : 'text-[#35e0c2] font-medium'
                         }
                       >
                         {!n.online ? 'Отключён' : behind ? 'Отстаёт' : 'Синхронно'}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-white">
                       #{n.chain.length - 1}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-white">
                       {n.stakes[id]} TC
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-[#aab4d6]">
                       {n.balances[id]} TC
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-[#aab4d6]">
                       {n.mempool.length}
                     </td>
-                    <td className="py-3 px-6 text-xs text-slate-600 max-w-[320px] truncate">
+                    <td className="py-3 px-6 text-xs text-[#aab4d6] max-w-[320px] truncate">
                       {n.lastAction}
                     </td>
                   </tr>

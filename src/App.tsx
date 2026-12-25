@@ -44,16 +44,16 @@ export default function App() {
   const engine = engineRef.current!;
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] text-[#0b1220] flex flex-col">
+    <div className="min-h-screen text-slate-100 flex flex-col">
       {/* Top Bar Contract: exactly 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+      <header className="sticky top-0 z-20 bg-[#0b1026]/85 backdrop-blur-md border-b border-[#253061]/80">
         <div className="max-w-[1260px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line brand wordmark */}
+          {/* Zone 1: Single-line brand wordmark matching user SVG */}
           <button
             onClick={() => setTab('network')}
-            className="text-[17px] font-bold tracking-[-0.025em] text-[#0b1220] whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-mono text-[17px] font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Timechain
+            timechain<span className="text-[#35e0c2]">-lab</span>
           </button>
 
           {/* Zone 2: 4 clean single-line text navigation links */}
@@ -68,12 +68,12 @@ export default function App() {
                   key={item.key}
                   onClick={() => setTab(item.key)}
                   className={`relative h-full inline-flex items-center text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'text-[#0b1220]' : 'text-slate-500 hover:text-[#0b1220]'
+                    active ? 'text-white' : 'text-[#aab4d6] hover:text-white'
                   }`}
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-sky-600 rounded-t-full" />
+                    <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#35e0c2] rounded-t-full" />
                   )}
                 </button>
               );
@@ -83,10 +83,10 @@ export default function App() {
           {/* Zone 3: 1 primary action button */}
           <button
             onClick={() => engine.setRunning(!snapshot.running)}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               snapshot.running
-                ? 'text-white bg-[#0b1220] hover:bg-slate-800'
-                : 'text-white bg-sky-600 hover:bg-sky-700'
+                ? 'text-[#ffb547] bg-[#ffb547]/10 border border-[#ffb547]/45 hover:bg-[#ffb547]/20'
+                : 'text-[#0b1026] bg-[#35e0c2] hover:bg-[#2ecdb1]'
             }`}
           >
             {snapshot.running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -111,6 +111,7 @@ export default function App() {
             onDoubleVote={(id) => engine.triggerDoubleVoteDemo(id)}
             onDoubleSpend={() => engine.triggerDoubleSpendDemo('A')}
             onUpdateConfig={(partial) => engine.updateConfig(partial)}
+            onOpenBlocks={() => setTab('blocks')}
           />
         )}
 
@@ -135,12 +136,14 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-slate-200/80 bg-white">
-        <div className="max-w-[1280px] mx-auto px-5 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <span>Timechain · учебный прототип сети из 4 узлов (Ed25519, PoS, кворум &gt; ⅔)</span>
+      <footer className="border-t border-[#253061]/70 bg-[#0b1026]/65">
+        <div className="max-w-[1260px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#aab4d6]">
+          <span className="font-mono">
+            timechain<span className="text-[#35e0c2]">-lab</span> · учебный прототип сети из 4 узлов (Ed25519 · PoS · кворум &gt; ⅔)
+          </span>
           <button
             onClick={() => setTab('code')}
-            className="text-slate-600 hover:text-slate-900 underline underline-offset-2 cursor-pointer"
+            className="text-[#35e0c2] hover:text-white underline underline-offset-4 cursor-pointer transition-colors"
           >
             Скачать timechain_net.py (asyncio)
           </button>
