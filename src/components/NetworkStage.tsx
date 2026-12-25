@@ -19,6 +19,7 @@ import {
   totalActiveStake,
 } from '../core/network';
 import { shortHex } from '../core/crypto';
+import viceBannerImg from '../assets/images/vice_twilight_banner_1798196661358.jpg';
 
 interface NetworkStageProps {
   snapshot: NetworkSnapshot;
@@ -66,7 +67,7 @@ const LOG_KIND_STYLE: Record<string, string> = {
   SYSTEM: 'text-[#aab4d6]',
 };
 
-const BANNER_SRC = '/src/assets/images/vice_twilight_banner_1798196661358.jpg';
+const BANNER_SRC = viceBannerImg;
 
 export const NetworkStage: React.FC<NetworkStageProps> = ({
   snapshot,
